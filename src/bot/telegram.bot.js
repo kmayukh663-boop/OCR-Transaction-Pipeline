@@ -282,9 +282,11 @@ bot.on("message", async (msg) => {
         jsonMerchantRefNo: searchResult.json_MERCHANT_REF_NO || "",
         image: {},
       };
+      console.log("mappedTransaction",mappedTransaction)
 
-      await Transaction.create(mappedTransaction);
-      await sleep(80);
+      const transaction =await Transaction.create(mappedTransaction);
+      console.log("transaction-->",transaction)
+      await sleep(100);
     }
 
     console.log(
@@ -297,3 +299,4 @@ bot.on("message", async (msg) => {
 });
 
 export default bot;
+
