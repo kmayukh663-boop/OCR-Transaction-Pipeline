@@ -222,9 +222,11 @@ bot.on("message", async (msg) => {
       };
 
       console.log("with image");
+      // 🤖 Optional response
+      // await bot.sendMessage(msg.chat.id, "✅ Image received and saved");
     }
     // 💾 SAVE TO DATABASE
-    await TelegramGroupMessage.create({
+    const telegramGroupMessage = await TelegramGroupMessage.create({
       chatId,
       chatTitle: msg.chat.title,
       messageId: msg.message_id,
@@ -273,6 +275,7 @@ bot.on("message", async (msg) => {
 
         transactionId: searchResult.transactionId,
         refId: searchResult.refId,
+        telegramId: telegramGroupMessage._id.toString(),
 
         utr: searchResult.UTR || "",
         utrStatus: searchResult.UTR === "" ? false : true,
@@ -282,10 +285,8 @@ bot.on("message", async (msg) => {
         jsonMerchantRefNo: searchResult.json_MERCHANT_REF_NO || "",
         image: {},
       };
-      console.log("mappedTransaction",mappedTransaction)
 
-      const transaction =await Transaction.create(mappedTransaction);
-      console.log("transaction-->",transaction)
+      await Transaction.create(mappedTransaction);
       await sleep(100);
     }
 
@@ -293,10 +294,16 @@ bot.on("message", async (msg) => {
       "✅ Message saved to database--> caption-->",
       msg.caption || "",
     );
+
+    // 🤖 OPTIONAL BOT RESPONSE
+    // if (processedText === "ping") {
+    //   await bot.sendMessage(chatId, "pong 🏓");
+    // }
   } catch (error) {
     console.error("❌ Bot Error:", error);
   }
 });
 
 export default bot;
+
 
