@@ -1,5 +1,38 @@
 import mongoose from "mongoose";
 
+const OcrResultSchema = new mongoose.Schema(
+  {
+    beneficiary_name: {
+      type: String,
+    },
+    utr: {
+      type: String,
+    },
+    amount: {
+      type: Number,
+      default: null,
+    },
+    date_time: {
+      type: String, // keeping as string since it's not ISO formatted
+    },
+    description_uuid: {
+      type: String,
+    },
+    upi_id: {
+      type: String,
+    },
+    ocr_processing_status: {
+      type: String,
+      enum: ["success", "failed", "pending"],
+      required: true,
+    },
+    rawPayload: {
+      type: Object,
+    },
+  },
+  { _id: false }, // prevents extra _id inside ocr_result
+);
+
 const transactionSchema = new mongoose.Schema(
   {
     orderId: {
@@ -62,7 +95,10 @@ const transactionSchema = new mongoose.Schema(
     refId: {
       type: String,
     },
-
+    telegramId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "TelegramGroupMessage",
+    },
     utr: {
       type: String,
       alias: "UTR",
@@ -95,6 +131,15 @@ const transactionSchema = new mongoose.Schema(
       alias: "json_MERCHANT_REF_NO",
       default: "",
     },
+    ocr_result: {
+      type: OcrResultSchema,
+    },
+    ocr_processing_status: {
+      type: String,
+      enum: ["pending", "processing", "success", "failed"],
+      default: "pending",
+    },
+
     image: {
       base64: String,
       mimeType: String,
@@ -103,7 +148,7 @@ const transactionSchema = new mongoose.Schema(
   },
   {
     timestamps: true, // adds createdAt & updatedAt automatically
-  }
+  },
 );
 
 export default mongoose.model("Transaction", transactionSchema);
